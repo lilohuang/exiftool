@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: lilohuang/zeroperl-ts
-          ref: 98aad32d24d2e8a4fedddc5435d5b4c5adbea524
+          ref: c59c3127eb45917c565a4f66459cab6c7bf15c3f
           path: .runtime/zeroperl-ts
 
       - uses: actions/setup-node@v6
