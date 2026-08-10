@@ -18,7 +18,7 @@ to an npm organization that grants the publisher access.
 
    ```bash
    npm test
-   npx --yes bun@1.3.2 run build
+   npx --yes bun@1.3.14 run build
    npm pack --dry-run
    npm audit
    ```
