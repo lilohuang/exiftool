@@ -14,17 +14,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Checkout the matching ZeroPerl runtime
+        uses: actions/checkout@v6
+        with:
+          repository: lilohuang/zeroperl-ts
+          ref: 14da407cc3223547571556016a3c1f150e39ffe7
+          path: .runtime/zeroperl-ts
+
       - uses: actions/setup-node@v6
         with:
           node-version: "24.x"
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
+          cache-dependency-path: |
+            package-lock.json
+            .runtime/zeroperl-ts/package-lock.json
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.2"
+
+      - name: Build the ZeroPerl runtime package
+        working-directory: .runtime/zeroperl-ts
+        run: |
+          npm ci
+          bun run build
+          npm pack --pack-destination "${RUNNER_TEMP}"
+
+      - name: Install dependencies
+        run: npm install --no-save "${RUNNER_TEMP}/lilohuang-zeroperl-ts-1.0.11.tgz"
+
+      - name: Verify the local package matches the lockfile
+        run: git diff --exit-code -- package.json package-lock.json
 
       - name: Test package
         run: npm test
