@@ -4,7 +4,6 @@ import { parseMetadata, writeMetadata } from "../src/index";
 
 describe("EXIF Unicode Character Handling", () => {
 	function createTestJpeg(): File {
-
 		// Create a minimal JPEG file for testing
 		// This is a 1x1 pixel red JPEG
 		const jpegData = new Uint8Array([
@@ -25,6 +24,20 @@ describe("EXIF Unicode Character Handling", () => {
 		]);
 		return new File([jpegData], "test.jpg", { type: "image/jpeg" });
 	}
+
+	it("uses ExifTool 13.59", async () => {
+		const result = await parseMetadata(createTestJpeg(), {
+			args: ["-json"],
+		});
+
+		expect(result.success).toBe(true);
+		if (!result.success) {
+			throw new Error(result.error);
+		}
+
+		const [metadata] = JSON.parse(result.data);
+		expect(metadata.ExifToolVersion).toBe(13.59);
+	});
 
 	describe("Korean (한국어) Character Handling", () => {
 		it("should correctly preserve Korean text in Artist field", async () => {

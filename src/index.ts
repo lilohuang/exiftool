@@ -1,4 +1,4 @@
-import { MemoryFileSystem, ZeroPerl } from "@6over3/zeroperl-ts";
+import { MemoryFileSystem, ZeroPerl } from "@lilohuang/zeroperl-ts";
 import exiftool from "./exiftool" with { type: "text" };
 import { StringBuilder } from "./sb";
 

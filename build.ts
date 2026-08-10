@@ -2,7 +2,7 @@ const shared = {
   entrypoints: ['src/index.ts'],
   sourcemap: 'inline' as const,
   minify: true,
-  external: ['@6over3/zeroperl-ts']
+  external: ['@lilohuang/zeroperl-ts']
 };
 
 await Promise.all([
