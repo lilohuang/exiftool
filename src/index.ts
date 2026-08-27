@@ -147,6 +147,46 @@ function cleanupTempFiles(fileSystem: MemoryFileSystem, paths: string[]): void {
 }
 
 /**
+ * Convert a Blob to ArrayBuffer efficiently
+ * Uses a faster method on Chrome Android to avoid the slow blob.arrayBuffer() call
+ */
+async function blobToArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
+	// Try using blob.stream() for a faster path on some browsers
+	if (blob.stream && typeof ReadableStream !== "undefined") {
+		try {
+			const reader = blob.stream().getReader();
+			const chunks: Uint8Array[] = [];
+			let totalLength = 0;
+
+			try {
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					chunks.push(value);
+					totalLength += value.length;
+				}
+			} finally {
+				reader.releaseLock();
+			}
+
+			// Combine chunks into single ArrayBuffer
+			const result = new Uint8Array(totalLength);
+			let offset = 0;
+			for (const chunk of chunks) {
+				result.set(chunk, offset);
+				offset += chunk.length;
+			}
+			return result.buffer;
+		} catch {
+			// Fall through to arrayBuffer() if stream fails
+		}
+	}
+
+	// Fallback to standard blob.arrayBuffer()
+	return blob.arrayBuffer();
+}
+
+/**
  * Transform tags object into ExifTool command-line arguments
  */
 function transformTags(tags: ExifTags): string[] {
@@ -424,7 +464,7 @@ export async function writeMetadata(
 
 		const outputData =
 			node.content instanceof Blob
-				? await node.content.arrayBuffer()
+				? await blobToArrayBuffer(node.content)
 				: (node.content.buffer as ArrayBuffer);
 
 		return {
