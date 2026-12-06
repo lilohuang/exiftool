@@ -3,7 +3,7 @@ use strict;
 use warnings;
 require 5.004;
 
-my $version = '13.59';
+my $version = '13.65';
 
 $^W = 1;
 
@@ -75,7 +75,6 @@ sub ReadStayOpen($);
 sub Progress($$);
 sub PrintTagList($@);
 sub PrintErrors($$$);
-sub GetASCII($);
 
 END {
     Cleanup();
@@ -175,6 +174,7 @@ my $listSep;
 my $mt;
 my $multiFile;
 my $noBinary;
+my $noCopy;
 my $outFormat;
 my $outOpt;
 my $overwriteOrig;
@@ -204,6 +204,7 @@ my $showGroup;
 my $showTagID;
 my $stayOpenBuff = '';
 my $stayOpenFile;
+my $stayOpenStdin;
 my $structOpt;
 my $tabFormat;
 my $tagOut;
@@ -282,6 +283,8 @@ my %optArgs = (
     '-listitem'        => 1,
     '-o'               => 1,
     '-out'             => 1,
+    '-o-'              => 1,
+    '-out-'            => 1,
     '-p'               => 1,
     '-printformat'     => 1,
     '-p-'              => 1,
@@ -519,6 +522,7 @@ Command: for ( ; ; ) {
     undef $listItem;
     undef $multiFile;
     undef $noBinary;
+    undef $noCopy;
     undef $outOpt;
     undef $plot;
     undef $preserveTime;
@@ -898,6 +902,8 @@ Command: for ( ; ; ) {
                 }
                 if ( $stayOpen == 1 ) {
                     $stayOpenFile = $argFile;
+                    $stayOpenStdin =
+                      ( $argFile eq '-' and ( -p $fp or -S $fp ) );
                     $stayOpenBuff = '';
                     $stayOpen     = 2;
                     $helped       = 1;
@@ -1293,7 +1299,8 @@ Command: for ( ; ; ) {
             /^(n|-printconv)$/i and $mt->Options( PrintConv => 0 ), next;
             /^(-n|printconv)$/i and $mt->Options( PrintConv => 1 ), next;
             $a eq 'nop'         and $helped = 1, next;
-            if (/^o(ut)?$/i) {
+            if (/^o(ut)?(-?)$/i) {
+                $noCopy = $2 ? 1 : 0;
                 $outOpt = shift;
                 defined $outOpt
                   or Error(
@@ -3959,6 +3966,10 @@ sub SetImageInfo($$$) {
             $et->Unlink($tmpFile);
             ++$countSameWr;
         }
+        elsif ($noCopy) {
+            $et->Unlink($tmpFile);
+            ++$countSameWr;
+        }
         else {
             $et->SetFileTime( $outfile, $aTime, $mTime, $cTime ) if $doPreserve;
             if ($overwriteOrig) {
@@ -5080,18 +5091,15 @@ sub FilterArgfileLine($) {
         return undef unless $arg =~ s/^#\[CSTR\]//;
         $arg =~ s/[\x0d\x0a]+$//s;
 
-        $arg =~ s{\\(.)|(["\$\@]|\\$)}{'\\'.($2 || $1)}sge;
         my %esc = (
-            a    => "\a",
-            b    => "\b",
-            f    => "\f",
-            n    => "\n",
-            r    => "\r",
-            t    => "\t",
-            '"'  => '"',
-            '\\' => '\\'
+            a => "\a",
+            b => "\b",
+            f => "\f",
+            n => "\n",
+            r => "\r",
+            t => "\t"
         );
-        $arg =~ s/\\(.)/$esc{$1}||'\\'.$1/egs;
+        $arg =~ s/\\(.)/$esc{$1}||$1/egs;
     }
     else {
         $arg =~ s/^\s+//;
@@ -5153,6 +5161,12 @@ sub ReadStayOpen($) {
             }
         }
         elsif ( $result == 0 ) {
+            if ($stayOpenStdin) {
+                close STAYOPEN;
+                $stayOpen = 0;
+                last;
+            }
+
             select( undef, undef, undef, 0.01 );
         }
         else {

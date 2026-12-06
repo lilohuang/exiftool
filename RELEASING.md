@@ -6,11 +6,11 @@ to an npm organization that grants the publisher access.
 
 ## Release order
 
-1. Publish `@lilohuang/zeroperl-ts@1.0.11`.
+1. Publish `@lilohuang/zeroperl-ts@1.0.12`.
 2. Verify that a clean install can resolve it:
 
    ```bash
-   npm view @lilohuang/zeroperl-ts@1.0.11 version
+   npm view @lilohuang/zeroperl-ts@1.0.12 version
    npm ci
    ```
 

@@ -1,6 +1,6 @@
 # @lilohuang/exiftool
 
-[ExifTool](https://exiftool.org) 13.59 powered by WebAssembly to extract and write metadata from files in browsers and Node.js environments using [lilohuang/zeroperl](https://github.com/lilohuang/zeroperl).
+[ExifTool](https://exiftool.org) 13.65 powered by WebAssembly to extract and write metadata from files in browsers and Node.js environments using [lilohuang/zeroperl](https://github.com/lilohuang/zeroperl).
 
 This is a maintained fork of [`@uswriting/exiftool`](https://github.com/6over3/exiftool) that uses [`@lilohuang/zeroperl-ts`](https://github.com/lilohuang/zeroperl-ts), so releases do not depend on access to the upstream npm scope.
 
