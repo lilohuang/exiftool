@@ -25,7 +25,7 @@ describe("EXIF Unicode Character Handling", () => {
 		return new File([jpegData], "test.jpg", { type: "image/jpeg" });
 	}
 
-	it("uses ExifTool 13.59", async () => {
+	it("uses ExifTool 13.65", async () => {
 		const result = await parseMetadata(createTestJpeg(), {
 			args: ["-json"],
 		});
@@ -36,7 +36,7 @@ describe("EXIF Unicode Character Handling", () => {
 		}
 
 		const [metadata] = JSON.parse(result.data);
-		expect(metadata.ExifToolVersion).toBe(13.59);
+		expect(metadata.ExifToolVersion).toBe(13.65);
 	});
 
 	describe("Korean (한국어) Character Handling", () => {

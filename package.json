@@ -1,8 +1,8 @@
 {
   "name": "@lilohuang/exiftool",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "ExifTool powered by WebAssembly to extract and write metadata from files in browsers and Node.js environments using zeroperl",
-  "exiftoolVersion": "13.59",
+  "exiftoolVersion": "13.65",
   "scripts": {
     "build": "npm run build:esm && npm run build:cjs && bun build.ts",
     "build:esm": "tsc --emitDeclarationOnly -p tsconfig.esm.json",
@@ -89,6 +89,6 @@
     "vitest": "^4.1.10"
   },
   "dependencies": {
-    "@lilohuang/zeroperl-ts": "1.0.11"
+    "@lilohuang/zeroperl-ts": "1.0.12"
   }
 }
